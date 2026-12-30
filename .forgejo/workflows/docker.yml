@@ -50,3 +50,16 @@ jobs:
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+  # Sagt Coolify, dass neue Images da sind. Laeuft nur, wenn vorher alles geklappt hat.
+  deploy:
+    runs-on: docker
+    needs: [image]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    timeout-minutes: 5
+    steps:
+      - env:
+          TOKEN: ${{ secrets.COOLIFY_DEPLOY_TOKEN }}
+          URL: ${{ vars.COOLIFY_URL }}
+        run: |
+          curl -fsS --retry 3 -X POST -H "Authorization: Bearer $TOKEN" "$URL/api/v1/deploy?tag=ti4"
